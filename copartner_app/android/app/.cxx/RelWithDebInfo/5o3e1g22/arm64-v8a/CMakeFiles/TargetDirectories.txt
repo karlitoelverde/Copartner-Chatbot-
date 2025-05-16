@@ -1,0 +1,2 @@
+C:/Users/Cynthia/Documents/GitHub/chatbot/copartner_app/android/app/.cxx/RelWithDebInfo/5o3e1g22/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/Cynthia/Documents/GitHub/chatbot/copartner_app/android/app/.cxx/RelWithDebInfo/5o3e1g22/arm64-v8a/CMakeFiles/rebuild_cache.dir

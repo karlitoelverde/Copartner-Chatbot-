@@ -1,0 +1,50 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+    id "com.google.gms.google-services"
+}
+
+android {
+    // Your namespace—matches your applicationId below
+    namespace "com.example.copartner"
+    compileSdkVersion flutter.compileSdkVersion
+    ndkVersion "25.1.8937393"
+
+    defaultConfig {
+        applicationId "com.example.copartner"
+        minSdkVersion 23
+        targetSdkVersion flutter.targetSdkVersion
+        versionCode flutter.versionCode
+        versionName flutter.versionName
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            // Use the default debug keystore for now
+            signingConfig signingConfigs.debug
+
+            // If you later add a real keystore, switch this to signingConfigs.release
+            // and define release {} in signingConfigs above.
+        }
+    }
+}
+
+flutter {
+    source "../.."
+}
+
+dependencies {
+    // Firebase BoM
+    implementation(platform("com.google.firebase:firebase-bom:33.10.0"))
+    implementation "com.google.firebase:firebase-analytics"
+}

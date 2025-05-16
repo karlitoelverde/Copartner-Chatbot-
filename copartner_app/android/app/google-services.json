@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "708376419918",
+    "project_id": "copartner-chatbot",
+    "storage_bucket": "copartner-chatbot.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:708376419918:android:a0f0b483daf229d7dc2d1f",
+        "android_client_info": {
+          "package_name": "com.example.copartner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_HKT_2WylhlxUmqKAq1ldkeIIXqrgKW8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

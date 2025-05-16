@@ -1,0 +1,48 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "copartner_admin",
+            "cwd": "copartner_admin",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "copartner_admin (profile mode)",
+            "cwd": "copartner_admin",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "copartner_admin (release mode)",
+            "cwd": "copartner_admin",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        },
+        {
+            "name": "copartner_app",
+            "cwd": "copartner_app",
+            "request": "launch",
+            "type": "dart"
+        },
+        {
+            "name": "copartner_app (profile mode)",
+            "cwd": "copartner_app",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "copartner_app (release mode)",
+            "cwd": "copartner_app",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}

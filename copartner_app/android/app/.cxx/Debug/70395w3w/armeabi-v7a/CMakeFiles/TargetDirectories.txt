@@ -1,0 +1,2 @@
+C:/Users/Harvey/Downloads/copartner-chatbot-project/android/app/.cxx/Debug/70395w3w/armeabi-v7a/CMakeFiles/edit_cache.dir
+C:/Users/Harvey/Downloads/copartner-chatbot-project/android/app/.cxx/Debug/70395w3w/armeabi-v7a/CMakeFiles/rebuild_cache.dir
