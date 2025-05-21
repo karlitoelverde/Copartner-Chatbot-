@@ -50,7 +50,7 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
         // Fallback to current session if not found in ticket details
         _currentUserId = _supabase.auth.currentUser?.id;
         debugPrint('User ID from current session: $_currentUserId');
-      }
+  }
 
       if (_currentUserId != null) {
         // Now that we have the user ID, we can proceed with initialization
@@ -262,8 +262,8 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
             content: Text('Error sending message: ${e.toString()}'),
             backgroundColor: Colors.red,
           ),
-        );
-      }
+      );
+    }
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -375,7 +375,7 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
             ),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 3),
-          ),
+              ),
         );
       }
     } finally {
@@ -608,8 +608,8 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
                                         );
                                       },
                                     ),
-                                  ),
-                                ),
+                            ),
+                          ),
                               );
                             },
                           );
@@ -617,9 +617,9 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
                             ),
                           ),
                         ],
+                        ],
                       ],
-              ],
-            ),
+                    ),
           ),
 
           // Chat Messages
@@ -643,7 +643,7 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
                 BoxShadow(
                   color: Colors.black.withOpacity(0.05),
                   blurRadius: 4,
-                ),
+                  ),
               ],
               ),
               child: Row(
@@ -672,8 +672,8 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
                         contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 10,
+                        ),
                       ),
-                    ),
                     onSubmitted: (text) {
                       if (text.trim().isNotEmpty) {
                         _sendMessage(text);
@@ -739,7 +739,7 @@ class _ExclusiveChatScreenState extends State<ExclusiveChatScreen> {
               child: Container(
                 constraints: BoxConstraints(
                   maxWidth: MediaQuery.of(context).size.width * 0.7,
-                ),
+                  ),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 decoration: BoxDecoration(
                   color: isAdmin ? Colors.white : const Color(0xFFE3F2FD),

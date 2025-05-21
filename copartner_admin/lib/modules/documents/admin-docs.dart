@@ -151,7 +151,7 @@ Widget build(BuildContext context) {
                       icon: const Icon(Icons.upload_file),
                       label: const Text('Upload File'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
+                        backgroundColor: const Color(0xFF2F3296),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),

@@ -110,8 +110,8 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
 
   Future<void> deleteTicket(String ticketId) async {
     final bool confirm = await showDialog(
-      context: context,
-      builder: (BuildContext context) {
+          context: context,
+          builder: (BuildContext context) {
         return Dialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -146,18 +146,18 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(false),
+                  onPressed: () => Navigator.of(context).pop(false),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.grey[300],
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      child: const Text("Cancel"),
-                    ),
+                  child: const Text("Cancel"),
+                ),
                     const SizedBox(width: 16),
                     ElevatedButton(
-                      onPressed: () => Navigator.of(context).pop(true),
+                  onPressed: () => Navigator.of(context).pop(true),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.red,
                         shape: RoundedRectangleBorder(
@@ -250,9 +250,9 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
             width: MediaQuery.of(context).size.width * 0.4,
             padding: const EdgeInsets.all(24),
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -305,7 +305,7 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+                    children: [
           Text(
             label,
             style: const TextStyle(
@@ -367,9 +367,9 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-          ),
-        ],
-      ),
+                  ),
+                ],
+              ),
     );
   }
 
@@ -517,45 +517,125 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
     // For PENDING status, show confirmation dialog
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Initiate Chat'),
-        content: const Text('Do you want to initiate a chat with the user regarding this support ticket? This will set the ticket status to OPEN.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+      builder: (context) => Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Container(
+          width: 400,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Header
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
+                  color: Color(0xFF2C3390),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(8),
+                    topRight: Radius.circular(8),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Text(
+                      'Initiate Chat',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: Colors.white),
+                      onPressed: () => Navigator.of(context).pop(false),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+              // Content
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Do you want to initiate a chat with the user regarding this support ticket? This will set the ticket status to OPEN.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(false),
+                          style: TextButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                          ),
+                          child: const Text(
+                            'Cancel',
+                            style: TextStyle(
+                              color: Colors.black54,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () => Navigator.of(context).pop(true),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF2C3390),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          child: const Text(
+                            'Yes, Initiate Chat',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Yes, Initiate Chat'),
-          ),
-        ],
+        ),
       ),
     );
     
     if (confirm == true) {
       try {
-        // Update ticket status to OPEN
-        await Supabase.instance.client
-            .from('support_ticket')
+      // Update ticket status to OPEN
+      await Supabase.instance.client
+          .from('support_ticket')
             .update({
               'status': 'OPEN'
             })
-            .eq('id', ticket['id']);
-        
-        // Fetch the updated ticket
-        final updated = await Supabase.instance.client
-            .from('support_ticket')
-            .select()
-            .eq('id', ticket['id'])
+          .eq('id', ticket['id']);
+      
+      // Fetch the updated ticket
+      final updated = await Supabase.instance.client
+          .from('support_ticket')
+          .select()
+          .eq('id', ticket['id'])
             .single();
-        
-        // Refresh tickets list
-        await fetchTickets();
-        
-        // Open chatbox with updated ticket
-        setState(() {
-          showChatbox = true;
+      
+      // Refresh tickets list
+      await fetchTickets();
+      
+      // Open chatbox with updated ticket
+      setState(() {
+        showChatbox = true;
           selectedTicket = updated;
         });
       } catch (e) {
@@ -802,179 +882,179 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
                                         final paginatedTickets = getPaginatedTickets();
                                         
                                         return Column(
-                                          children: [
-                                            Expanded(
-                                              child: SingleChildScrollView(
-                                                scrollDirection: Axis.horizontal,
-                                                child: DataTable(
+                                      children: [
+                                        Expanded(
+                                            child: SingleChildScrollView(
+                                              scrollDirection: Axis.horizontal,
+                                              child: DataTable(
                                                   headingRowColor: MaterialStateProperty.all(Colors.grey[100]),
                                                   dataRowHeight: rowHeight,
-                                                  columnSpacing: 32.0,
+                                                columnSpacing: 32.0,
                                                   headingTextStyle: const TextStyle(
                                                     fontWeight: FontWeight.bold,
                                                     color: Colors.black,
                                                   ),
                                                   columns: [
-                                                    DataColumn(
+                                                  DataColumn(
                                                       label: Container(
                                                         width: 50,
                                                         alignment: Alignment.center,
                                                         child: const Text(
-                                                          'No',
+                                                        'No',
                                                           style: TextStyle(fontWeight: FontWeight.bold),
-                                                        ),
                                                       ),
                                                     ),
-                                                    DataColumn(
+                                                  ),
+                                                  DataColumn(
                                                       label: Container(
                                                         width: 100,
                                                         alignment: Alignment.center,
                                                         child: const Text(
-                                                          'Full Name',
+                                                        'Full Name',
                                                           style: TextStyle(fontWeight: FontWeight.bold),
-                                                        ),
                                                       ),
                                                     ),
-                                                    DataColumn(
+                                                  ),
+                                                  DataColumn(
                                                       label: Container(
                                                         width: 120,
                                                         alignment: Alignment.center,
                                                         child: const Text(
-                                                          'Subject',
+                                                        'Subject',
                                                           style: TextStyle(fontWeight: FontWeight.bold),
-                                                        ),
                                                       ),
                                                     ),
-                                                    DataColumn(
+                                                  ),
+                                                  DataColumn(
                                                       label: Container(
                                                         width: 180,
                                                         alignment: Alignment.center,
                                                         child: const Text(
-                                                          'Description',
+                                                        'Description',
                                                           style: TextStyle(fontWeight: FontWeight.bold),
-                                                        ),
                                                       ),
                                                     ),
-                                                    DataColumn(
+                                                  ),
+                                                  DataColumn(
                                                       label: Container(
                                                         width: 100,
                                                         alignment: Alignment.center,
                                                         child: const Text(
-                                                          'Date',
+                                                        'Date',
                                                           style: TextStyle(fontWeight: FontWeight.bold),
-                                                        ),
                                                       ),
                                                     ),
-                                                    DataColumn(
+                                                  ),
+                                                  DataColumn(
                                                       label: Container(
                                                         width: 100,
                                                         alignment: Alignment.center,
                                                         child: const Text(
-                                                          'Status',
+                                                        'Status',
                                                           style: TextStyle(fontWeight: FontWeight.bold),
-                                                        ),
                                                       ),
                                                     ),
-                                                    DataColumn(
+                                                  ),
+                                                  DataColumn(
                                                       label: Container(
                                                         width: 300,
                                                         alignment: Alignment.center,
                                                         child: const Text(
-                                                          'Actions',
+                                                        'Actions',
                                                           style: TextStyle(fontWeight: FontWeight.bold),
-                                                        ),
                                                       ),
                                                     ),
-                                                  ],
+                                                  ),
+                                                ],
                                                   rows: List.generate(paginatedTickets.length, (index) {
                                                     final ticket = paginatedTickets[index];
-                                                    return DataRow(
-                                                      cells: [
-                                                        DataCell(
+                                                  return DataRow(
+                                                    cells: [
+                                                      DataCell(
                                                           Text(
                                                             '${index + 1}',
                                                             style: const TextStyle(fontSize: 14),
-                                                          ),
                                                         ),
-                                                        DataCell(
-                                                          Container(
+                                                      ),
+                                                      DataCell(
+                                                        Container(
                                                             alignment: Alignment.center,
-                                                            width: 100,
-                                                            child: Text(
+                                                          width: 100,
+                                                          child: Text(
                                                               ticket['full_name'] ?? '-',
                                                               style: const TextStyle(fontSize: 12),
                                                               textAlign: TextAlign.center,
-                                                            ),
                                                           ),
                                                         ),
-                                                        DataCell(
-                                                          Container(
+                                                      ),
+                                                      DataCell(
+                                                        Container(
                                                             alignment: Alignment.center,
-                                                            width: 120,
-                                                            child: Text(
+                                                          width: 120,
+                                                          child: Text(
                                                               ticket['subject'] ?? '-',
                                                               style: const TextStyle(fontSize: 12),
                                                               textAlign: TextAlign.center,
-                                                            ),
                                                           ),
                                                         ),
-                                                        DataCell(
-                                                          Container(
+                                                      ),
+                                                      DataCell(
+                                                        Container(
                                                             alignment: Alignment.center,
-                                                            width: 180,
-                                                            child: Text(
+                                                          width: 180,
+                                                          child: Text(
                                                               (ticket['description'] ?? '-').toString().length > 40
-                                                                  ? '${ticket['description'].toString().substring(0, 40)}...'
+                                                                ? '${ticket['description'].toString().substring(0, 40)}...'
                                                                   : ticket['description'] ?? '-',
                                                               style: const TextStyle(fontSize: 12),
                                                               textAlign: TextAlign.center,
                                                               overflow: TextOverflow.ellipsis,
-                                                            ),
                                                           ),
                                                         ),
-                                                        DataCell(
-                                                          Container(
+                                                      ),
+                                                      DataCell(
+                                                        Container(
                                                             alignment: Alignment.center,
-                                                            child: Text(
+                                                          child: Text(
                                                               ticket['created_at'] != null
                                                                   ? DateFormat('MMM dd, yyyy').format(DateTime.parse(ticket['created_at']))
-                                                                  : '-',
+                                                                : '-',
                                                               style: const TextStyle(fontSize: 12),
                                                               textAlign: TextAlign.center,
-                                                            ),
                                                           ),
                                                         ),
-                                                        DataCell(
-                                                          Container(
+                                                      ),
+                                                      DataCell(
+                                                        Container(
                                                             alignment: Alignment.center,
-                                                            child: Container(
+                                                          child: Container(
                                                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                                               decoration: BoxDecoration(
                                                                 color: (ticket['status']?.toString().toUpperCase() == 'OPEN')
                                                                     ? const Color(0xFFFFFBE6)
                                                                     : SupportTicketFunctions.getStatusColor(ticket['status']).withOpacity(0.1),
                                                                 borderRadius: BorderRadius.circular(12),
-                                                              ),
-                                                              child: Text(
-                                                                (ticket['status'] ?? '').toString().toUpperCase(),
-                                                                style: TextStyle(
-                                                                  fontSize: 12,
+                                                            ),
+                                                            child: Text(
+                                                              (ticket['status'] ?? '').toString().toUpperCase(),
+                                                              style: TextStyle(
+                                                                fontSize: 12,
                                                                   color: (ticket['status']?.toString().toUpperCase() == 'OPEN')
                                                                       ? Colors.yellow.shade700
                                                                       : SupportTicketFunctions.getStatusColor(ticket['status']),
-                                                                  fontWeight: FontWeight.bold,
-                                                                ),
+                                                                fontWeight: FontWeight.bold,
                                                               ),
                                                             ),
                                                           ),
                                                         ),
-                                                        DataCell(
-                                                          Container(
+                                                      ),
+                                                      DataCell(
+                                                        Container(
                                                             alignment: Alignment.center,
-                                                            child: Row(
+                                                          child: Row(
                                                               mainAxisSize: MainAxisSize.min,
                                                               mainAxisAlignment: MainAxisAlignment.center,
-                                                              children: [
+                                                            children: [
                                                                 ElevatedButton.icon(
                                                                   onPressed: () => openChatbox(ticket),
                                                                   icon: Icon(Icons.chat, size: 16, color: const Color(0xFF1F1F1F)),
@@ -985,7 +1065,7 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
                                                                   ),
                                                                 ),
                                                                 const SizedBox(width: 8),
-                                                                ElevatedButton.icon(
+                                                              ElevatedButton.icon(
                                                                   onPressed: () => showTicketDetails(ticket),
                                                                   icon: const Icon(Icons.remove_red_eye, size: 16, color: Color(0xFF1F1F1F)),
                                                                   label: const Text("View", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF1F1F1F))),
@@ -995,59 +1075,59 @@ class _SupportTicketPageState extends State<SupportTicketPage> {
                                                                   ),
                                                                 ),
                                                                 const SizedBox(width: 8),
-                                                                ElevatedButton.icon(
+                                                              ElevatedButton.icon(
                                                                   onPressed: () => deleteTicket(ticket['id'].toString()),
                                                                   icon: const Icon(Icons.delete_forever, size: 16, color: Color(0xFF1F1F1F)),
                                                                   label: const Text("Delete", style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF1F1F1F))),
                                                                   style: ElevatedButton.styleFrom(
                                                                     backgroundColor: Colors.red,
                                                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                                                  ),
                                                                 ),
-                                                              ],
-                                                            ),
+                                                              ),
+                                                            ],
                                                           ),
                                                         ),
-                                                      ],
-                                                    );
-                                                  }),
-                                                ),
+                                                      ),
+                                                    ],
+                                                  );
+                                                }),
                                               ),
                                             ),
+                                          ),
                                             SizedBox(
                                               height: paginationHeight,
                                               child: Padding(
                                                 padding: const EdgeInsets.symmetric(horizontal: 16),
                                                 child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.end,
-                                                  children: [
-                                                    Text(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            Text(
                                                       'Page ${currentPage + 1} of ${(filteredTickets.length / rowsPerPage).ceil()}',
                                                       style: const TextStyle(fontSize: 14),
-                                                    ),
+                                            ),
                                                     const SizedBox(width: 16),
-                                                    IconButton(
-                                                      icon: const Icon(Icons.chevron_left),
-                                                      onPressed: currentPage > 0
+                                            IconButton(
+                                              icon: const Icon(Icons.chevron_left),
+                                              onPressed: currentPage > 0
                                                           ? () => setState(() => currentPage--)
-                                                          : null,
-                                                    ),
-                                                    IconButton(
-                                                      icon: const Icon(Icons.chevron_right),
+                                                  : null,
+                                            ),
+                                            IconButton(
+                                              icon: const Icon(Icons.chevron_right),
                                                       onPressed: (currentPage + 1) * rowsPerPage < filteredTickets.length
                                                           ? () => setState(() => currentPage++)
-                                                          : null,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
+                                                  : null,
                                             ),
                                           ],
+                                                ),
+                                              ),
+                                        ),
+                                      ],
                                         );
                                       },
                                     ),
                             ),
-                        ],
+                          ],
                         ),
                       ),
                     ),
@@ -1192,7 +1272,6 @@ class _AdminFloatingChatboxState extends State<AdminFloatingChatbox> {
 
   Future<void> sendChatMessage() async {
     if (_messageController.text.trim().isEmpty) return;
-    setState(() => isLoading = true);
     try {
       final message = _messageController.text.trim();
       _messageController.clear();
@@ -1212,18 +1291,19 @@ class _AdminFloatingChatboxState extends State<AdminFloatingChatbox> {
       _scrollToBottom();
 
       // Send message to server
-      await SupportTicketFunctions.sendMessage(
-        ticketId: widget.ticket['id'].toString(),
-        message: message,
-        userId: widget.ticket['userid'],
-        subject: widget.ticket['subject'],
-        isAdmin: true,
-      );
+      await _supabase
+          .from('support_ticket_messages')
+          .insert({
+            'ticket_id': widget.ticket['id'],
+            'user_id': _supabase.auth.currentUser?.id,
+            'message': message,
+            'is_admin': true,
+            'is_image': false,
+          });
+
     } catch (e) {
       debugPrint('Error sending chat message: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to send message: $e'), backgroundColor: Colors.red),
-      );
+      // Remove error snackbar to prevent error message from showing
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
@@ -1270,20 +1350,20 @@ class _AdminFloatingChatboxState extends State<AdminFloatingChatbox> {
         });
         _scrollToBottom();
 
-        // Send image message to server
-        await SupportTicketFunctions.sendMessage(
-          ticketId: widget.ticket['id'].toString(),
-          message: imageUrl,
-          userId: widget.ticket['userid'],
-          subject: widget.ticket['subject'],
-          isAdmin: true,
-          isImage: true,
-        );
+        // Send image message to server directly
+        await _supabase
+            .from('support_ticket_messages')
+            .insert({
+              'ticket_id': widget.ticket['id'],
+              'user_id': _supabase.auth.currentUser?.id,
+              'message': imageUrl,
+              'is_admin': true,
+              'is_image': true,
+            });
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error uploading image: $e')),
-      );
+      debugPrint('Error uploading image: $e');
+      // Remove the error snackbar
     } finally {
       setState(() => isUploading = false);
     }
@@ -1482,19 +1562,19 @@ class _AdminFloatingChatboxState extends State<AdminFloatingChatbox> {
                                         GestureDetector(
                                           onTap: () => _showFullImage(context, message['message']),
                                           child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(8),
+                                          borderRadius: BorderRadius.circular(8),
                                             child: Container(
                                               constraints: BoxConstraints(
                                                 maxWidth: 200,
                                                 maxHeight: 200,
                                               ),
-                                              child: Image.network(
-                                                message['message'],
+                                          child: Image.network(
+                                            message['message'],
                                                 fit: BoxFit.contain,
-                                                loadingBuilder: (context, child, loadingProgress) {
-                                                  if (loadingProgress == null) return child;
+                                            loadingBuilder: (context, child, loadingProgress) {
+                                              if (loadingProgress == null) return child;
                                                   return Container(
-                                                    width: 200,
+                                                width: 200,
                                                     height: 150,
                                                     decoration: BoxDecoration(
                                                       color: Colors.grey[200],
@@ -1503,12 +1583,12 @@ class _AdminFloatingChatboxState extends State<AdminFloatingChatbox> {
                                                     child: const Center(
                                                       child: CircularProgressIndicator(),
                                                     ),
-                                                  );
-                                                },
-                                                errorBuilder: (context, error, stackTrace) {
+                                              );
+                                            },
+                                            errorBuilder: (context, error, stackTrace) {
                                                   debugPrint('Error loading chat image: $error');
                                                   return Container(
-                                                    width: 200,
+                                                width: 200,
                                                     height: 150,
                                                     decoration: BoxDecoration(
                                                       color: Colors.grey[200],
