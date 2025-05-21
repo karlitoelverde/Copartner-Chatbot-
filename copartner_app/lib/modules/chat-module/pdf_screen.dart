@@ -10,10 +10,10 @@ class PDFScreen extends StatefulWidget {
   const PDFScreen({Key? key}) : super(key: key);
 
   @override
-  State<PDFScreen> createState() => _PDFScreenState();
+  PDFScreenState createState() => PDFScreenState();
 }
 
-class _PDFScreenState extends State<PDFScreen> {
+class PDFScreenState extends State<PDFScreen> {
   final _supabase = Supabase.instance.client;
   final _searchCtrl = TextEditingController();
 
@@ -25,10 +25,10 @@ class _PDFScreenState extends State<PDFScreen> {
   @override
   void initState() {
     super.initState();
-    _loadFiles();
+    loadFiles();
   }
 
-  Future<void> _loadFiles() async {
+  Future<void> loadFiles() async {
     setState(() {
       _loading = true;
       _error = null;
@@ -155,24 +155,9 @@ class _PDFScreenState extends State<PDFScreen> {
     return SafeArea(
       child: Column(
         children: [
-          // top bar
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                const Expanded(child: SizedBox()),
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  onPressed: _loadFiles,
-                  tooltip: 'Reload file list',
-                ),
-              ],
-            ),
-          ),
-
           // search bar
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: TextField(
               controller: _searchCtrl,
               onChanged: _filter,

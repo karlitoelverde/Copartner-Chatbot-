@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:image_picker/image_picker.dart';
 
 // Your imports
 import 'package:copartner/modules/set password/set_password.dart';
@@ -25,6 +26,9 @@ Future<void> main() async {
     anonKey:
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1lemZnYm9wb2l5cW5peWtrbW5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDUyMjI3NzcsImV4cCI6MjA2MDc5ODc3N30.sX6vXhWZUQ0QTT5TrJI-XrWGUvyKOy7WyNdNzTPHamk',
   );
+
+  // Initialize image_picker
+  final imagePicker = ImagePicker();
 
   runApp(
     MultiProvider(

@@ -90,45 +90,32 @@ class _UserManagementPageState extends State<UserManagementPage> {
     }
   }
 
-  Future<void> _removeUserAccess(String userId) async {
+  Future<void> _removeUserAccess(String userId, String email) async {
     final supabase = Supabase.instance.client;
     try {
       final uid = await _getAdminUid();
       if (uid == null) throw "Admin UID not found";
       await supabase
           .from('user_management')
-          .update({'status': 'Removed Access, Pending'}).eq('userID', userId);
+          .update({'status': 'Pending'}).eq('userID', userId);
+      
+      // Show notification
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Removed access for $email'),
+            duration: const Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.all(16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      }
     } catch (e) {
       print("Error removing user access: $e");
     }
-  }
-
-  void _editUser(BuildContext context, String id, Map<String, dynamic> data) {
-    final controller = TextEditingController(text: data['email']);
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('Edit Email'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(labelText: 'Email'),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              await Supabase.instance.client
-                  .from('user_management')
-                  .update({'email': controller.text.trim()}).eq('userID', id);
-              Navigator.pop(context);
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
   }
 
   Color _statusColor(String status) {
@@ -287,7 +274,7 @@ Widget build(BuildContext context) {
                   children: [
                     // White Box Container
                     Container(
-                      width: 990,
+                      width: 900,
                       height: 470,
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -296,7 +283,7 @@ Widget build(BuildContext context) {
                           BoxShadow(
                             color: Colors.black.withOpacity(0.1),
                             blurRadius: 10,
-                            offset: Offset(0, 2),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -318,11 +305,11 @@ Widget build(BuildContext context) {
                                     },
                                     decoration: InputDecoration(
                                       hintText: 'Search by email...',
-                                      prefixIcon: Icon(Icons.search),
+                                      prefixIcon: const Icon(Icons.search),
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(10),
                                       ),
-                                      contentPadding: EdgeInsets.symmetric(
+                                      contentPadding: const EdgeInsets.symmetric(
                                           horizontal: 16, vertical: 0),
                                     ),
                                   ),
@@ -371,103 +358,215 @@ Widget build(BuildContext context) {
                             ),
                           ),
 
-                          // Table UI (same as your original)
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: DataTable(
-                              headingRowColor:
-                                  MaterialStateProperty.all(Colors.grey[200]),
-                              columns: const [
-                                DataColumn(
-                                    label: Text('No.',
-                                        style: TextStyle(fontWeight: FontWeight.bold))),
-                                DataColumn(
-                                    label: Text('Email',
-                                        style: TextStyle(fontWeight: FontWeight.bold))),
-                                DataColumn(
-                                    label: Text('Requested At',
-                                        style: TextStyle(fontWeight: FontWeight.bold))),
-                                DataColumn(
-                                    label: Text('Status',
-                                        style: TextStyle(fontWeight: FontWeight.bold))),
-                                DataColumn(
-                                    label: Text('Actions',
-                                        style: TextStyle(fontWeight: FontWeight.bold))),
-                              ],
-                              rows: List<DataRow>.generate(
-                                paginatedData.length,
-                                    (index) {
-                                  final item = paginatedData[index];
-                                  final email = item['email'] ?? '';
-                                  final ts = DateTime.tryParse(item['requested_at'] ?? '') ?? DateTime.now();
-                                  final status = item['status'] ?? 'Pending';
-                                  final userID = item['userID'];
+                          // Table UI
+                          Expanded(
+                            child: SingleChildScrollView(
+                              child: DataTable(
+                                headingRowColor:
+                                    MaterialStateProperty.all(Colors.grey[200]),
+                                columnSpacing: 10,
+                                horizontalMargin: 20,
+                                dataRowHeight: 50,
+                                headingRowHeight: 45,
+                                columns: const [
+                                  DataColumn(
+                                      label: SizedBox(
+                                        width: 40,
+                                        child: Center(
+                                          child: Text('No.',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              )),
+                                        ),
+                                      )),
+                                  DataColumn(
+                                      label: SizedBox(
+                                        width: 200,
+                                        child: Center(
+                                          child: Text('Email',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              )),
+                                        ),
+                                      )),
+                                  DataColumn(
+                                      label: SizedBox(
+                                        width: 150,
+                                        child: Center(
+                                          child: Text('Requested At',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              )),
+                                        ),
+                                      )),
+                                  DataColumn(
+                                      label: SizedBox(
+                                        width: 170,
+                                        child: Center(
+                                          child: Text('Status',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              )),
+                                        ),
+                                      )),
+                                  DataColumn(
+                                      label: SizedBox(
+                                        width: 200,
+                                        child: Center(
+                                          child: Text('Actions',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 14,
+                                              )),
+                                        ),
+                                      )),
+                                ],
+                                rows: List<DataRow>.generate(
+                                  paginatedData.length,
+                                  (index) {
+                                    final item = paginatedData[index];
+                                    final email = item['email'] ?? '';
+                                    final ts = DateTime.tryParse(item['requested_at'] ?? '') ?? DateTime.now();
+                                    final status = item['status'] ?? 'Pending';
+                                    final userID = item['userID'];
 
-                                  return DataRow(cells: [
-                                    DataCell(Text('${index + 1 + (_currentPage * _rowsPerPage)}')),
-                                    DataCell(Text(email)),
-                                    DataCell(Text(_formatDate(ts))),
-                                    DataCell(Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: _statusColor(status).withOpacity(0.1),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        status,
-                                        style: TextStyle(
-                                          color: _statusColor(status),
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    )),
-                                    DataCell(Row(
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(Icons.edit, color: Colors.blue),
-                                          onPressed: () => _editUser(context, userID, item),
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(Icons.visibility, color: Colors.green),
-                                          onPressed: () {
-                                            showDialog(
-                                              context: context,
-                                              builder: (_) => AlertDialog(
-                                                title: const Text('User Info'),
-                                                content: Text('Email: $email\nStatus: $status'),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () => Navigator.pop(context),
-                                                    child: const Text('Close'),
+                                    return DataRow(
+                                      cells: [
+                                        DataCell(Center(
+                                          child: SizedBox(
+                                            width: 40,
+                                            child: Text(
+                                              '${index + 1 + (_currentPage * _rowsPerPage)}',
+                                              textAlign: TextAlign.center,
+                                              style: const TextStyle(fontSize: 13),
+                                            ),
+                                          ),
+                                        )),
+                                        DataCell(Center(
+                                          child: SizedBox(
+                                            width: 200,
+                                            child: Text(
+                                              email,
+                                              textAlign: TextAlign.left,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(fontSize: 13),
+                                            ),
+                                          ),
+                                        )),
+                                        DataCell(Center(
+                                          child: SizedBox(
+                                            width: 150,
+                                            child: Text(
+                                              _formatDate(ts),
+                                              textAlign: TextAlign.center,
+                                              style: const TextStyle(fontSize: 13),
+                                            ),
+                                          ),
+                                        )),
+                                        DataCell(Center(
+                                          child: SizedBox(
+                                            width: 140,
+                                            child: Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                              decoration: BoxDecoration(
+                                                color: _statusColor(status).withOpacity(0.1),
+                                                borderRadius: BorderRadius.circular(20),
+                                              ),
+                                              child: Text(
+                                                status,
+                                                textAlign: TextAlign.center,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: _statusColor(status),
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        )),
+                                        DataCell(
+                                          SizedBox(
+                                            width: 200,
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                if (status == 'Pending' || status == 'Removed Access, Pending') ...[
+                                                  SizedBox(
+                                                    height: 32,
+                                                    child: TextButton(
+                                                      style: TextButton.styleFrom(
+                                                        backgroundColor: const Color(0xFF66BB6A).withOpacity(0.8),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(16),
+                                                        ),
+                                                      ),
+                                                      onPressed: () => _acceptUserRequest(email, userID),
+                                                      child: const Text(
+                                                        'Accept',
+                                                        style: TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  SizedBox(
+                                                    height: 32,
+                                                    child: TextButton(
+                                                      style: TextButton.styleFrom(
+                                                        backgroundColor: const Color(0xFFEF5350).withOpacity(0.8),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(16),
+                                                        ),
+                                                      ),
+                                                      onPressed: () => _rejectUserRequest(userID),
+                                                      child: const Text(
+                                                        'Reject',
+                                                        style: TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ] else if (status == 'Accepted') ...[
+                                                  SizedBox(
+                                                    height: 32,
+                                                    child: TextButton(
+                                                      style: TextButton.styleFrom(
+                                                        backgroundColor: const Color(0xFFFFA726).withOpacity(0.8),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(16),
+                                                        ),
+                                                      ),
+                                                      onPressed: () => _removeUserAccess(userID, email),
+                                                      child: const Text(
+                                                        'Remove Access',
+                                                        style: TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ),
                                                   ),
                                                 ],
-                                              ),
-                                            );
-                                          },
+                                              ],
+                                            ),
+                                          ),
                                         ),
-                                        if (status == 'Pending' || status == 'Removed Access, Pending') ...[
-                                          TextButton(
-                                            style: TextButton.styleFrom(backgroundColor: Colors.green),
-                                            onPressed: () => _acceptUserRequest(email, userID),
-                                            child: const Text('Accept', style: TextStyle(color: Colors.white)),
-                                          ),
-                                          const SizedBox(width: 8),
-                                          TextButton(
-                                            style: TextButton.styleFrom(backgroundColor: Colors.red),
-                                            onPressed: () => _rejectUserRequest(userID),
-                                            child: const Text('Reject', style: TextStyle(color: Colors.white)),
-                                          ),
-                                        ] else if (status == 'Accepted') ...[
-                                          TextButton(
-                                            style: TextButton.styleFrom(backgroundColor: Colors.amber[700]),
-                                            onPressed: () => _removeUserAccess(userID),
-                                            child: const Text('Remove Access', style: TextStyle(color: Colors.white)),
-                                          ),
-                                        ],
                                       ],
-                                    )),
-                                  ]);
-                                },
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                           ),

@@ -32,8 +32,8 @@ class _SplashScreenState extends State<SplashScreen> {
           children: [
             Image.asset(
               'assets/images/copartner-splashscreen.gif',
-              width: 350,
-              height: 350,
+              width: 300,
+              height: 300,
             ),
             const SizedBox(height: 10),
           ],

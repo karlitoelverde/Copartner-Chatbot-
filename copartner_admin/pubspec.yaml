@@ -25,6 +25,7 @@ dependencies:
   path: ^1.9.0
   url_launcher: ^6.3.1
   animations: ^2.0.11
+  image_picker: ^1.1.2
   
 dev_dependencies:
   flutter_test:
@@ -40,6 +41,7 @@ flutter:
     - lib/assets/images/copartner-logo-ldims.png
     - lib/assets/images/copartner-logo-pnp.png
     - lib/assets/images/copartner-withname.png
+    - lib/assets/images/copartner-noname.png
     - lib/assets/images/pnp-dataprivacy.jpg
     - lib/assets/images/copartner-container-summary.png
 

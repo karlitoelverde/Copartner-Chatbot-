@@ -1,0 +1,2 @@
+C:/Users/Harvey/Documents/GitHub/CoPartner-Chatbot/copartner_app/android/app/.cxx/Debug/5l34o262/arm64-v8a/CMakeFiles/edit_cache.dir
+C:/Users/Harvey/Documents/GitHub/CoPartner-Chatbot/copartner_app/android/app/.cxx/Debug/5l34o262/arm64-v8a/CMakeFiles/rebuild_cache.dir

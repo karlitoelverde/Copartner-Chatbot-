@@ -13,10 +13,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class ChatScreen extends StatefulWidget {
   const ChatScreen({Key? key}) : super(key: key);
   @override
-  _ChatScreenState createState() => _ChatScreenState();
+  ChatScreenState createState() => ChatScreenState();
 }
 
-class _ChatScreenState extends State<ChatScreen> {
+class ChatScreenState extends State<ChatScreen> {
   final _messages = <Map<String, dynamic>>[];
   final _textController = TextEditingController();
   final _scrollController = ScrollController();
@@ -48,7 +48,7 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  Future<void> _handleRefresh() async {
+  Future<void> handleRefresh() async {
     setState(() {
       _messages.clear();
       _selectedCategoryId = null;
@@ -367,21 +367,6 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           child: Column(
             children: [
-              // Refresh button
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                child: Row(
-                  children: [
-                    const Spacer(),
-                    IconButton(
-                      icon: const Icon(Icons.refresh),
-                      onPressed: _handleRefresh,
-                    ),
-                  ],
-                ),
-              ),
-
               // Chat list
               Expanded(
                 child: Padding(
@@ -392,12 +377,12 @@ class _ChatScreenState extends State<ChatScreen> {
                     itemBuilder: (c, i) {
                       if (i == 0) {
                         return Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
+                          padding: const EdgeInsets.only(top: 15, bottom: 15),
                           child: Text(
                             'Ask us anything about LDIMS, or share your feedback.',
                             style: TextStyle(
                               fontFamily: 'Poppins',
-                              fontSize: 16,
+                              fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: isDark ? Colors.white70 : Colors.black54,
                             ),

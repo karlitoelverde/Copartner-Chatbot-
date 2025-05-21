@@ -25,17 +25,33 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  final _chatKey = GlobalKey<ChatScreenState>();
+  final _pdfKey = GlobalKey<PDFScreenState>();
 
-  static const List<Widget> _screens = [
-    ChatScreen(),
-    SupportTicketScreen(),
-    PDFScreen(),
-    SettingsScreen(),
-  ];
+  late final List<Widget> _screens;
+
+  @override
+  void initState() {
+    super.initState();
+    _screens = [
+      ChatScreen(key: _chatKey),
+      const SupportTicketScreen(),
+      PDFScreen(key: _pdfKey),
+      const SettingsScreen(),
+    ];
+  }
 
   void _onNavTap(int index) {
     if (_selectedIndex != index) {
       setState(() => _selectedIndex = index);
+    }
+  }
+
+  void _handleRefresh() {
+    if (_selectedIndex == 0 && _chatKey.currentState != null) {
+      _chatKey.currentState!.handleRefresh();
+    } else if (_selectedIndex == 2 && _pdfKey.currentState != null) {
+      _pdfKey.currentState!.loadFiles();
     }
   }
 
@@ -82,7 +98,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   const Spacer(),
-                  if (_selectedIndex == 0)
+                  if (_selectedIndex == 0) ...[
+                    IconButton(
+                      icon: const Icon(Icons.refresh),
+                      onPressed: _handleRefresh,
+                    ),
                     IconButton(
                       icon: Icon(Icons.notifications,
                           color: isDark ? Colors.white : Colors.black),
@@ -92,22 +112,36 @@ class _HomeScreenState extends State<HomeScreen> {
                             builder: (_) => const NotificationScreen()),
                       ),
                     ),
+                  ],
                 ],
               )
-            : Text(
-                _selectedIndex == 0
-                    ? context.watch<LanguageProvider>().isEnglish
-                        ? 'Chat'
-                        : 'Usapan'
-                    : _selectedIndex == 1
-                        ? 'Support Ticket'
-                        : _selectedIndex == 2
-                            ? 'Files'
-                            : 'Settings',
-                style: TextStyle(
-                    color: isDark ? Colors.white : Colors.black,
-                    fontFamily: 'Poppins',
-                    fontSize: 18),
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    _selectedIndex == 0
+                        ? context.watch<LanguageProvider>().isEnglish
+                            ? 'Chat'
+                            : 'Usapan'
+                        : _selectedIndex == 1
+                            ? 'Support Ticket'
+                            : _selectedIndex == 2
+                                ? 'Documents'
+                                : 'Settings',
+                    style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black,
+                        fontFamily: 'Poppins',
+                        fontSize: 18),
+                  ),
+                  if (_selectedIndex == 2) ...[
+                    const Spacer(),
+                    IconButton(
+                      icon: const Icon(Icons.refresh),
+                      onPressed: _handleRefresh,
+                      tooltip: 'Reload file list',
+                    ),
+                  ],
+                ],
               ),
       ),
       body: IndexedStack(index: _selectedIndex, children: _screens),

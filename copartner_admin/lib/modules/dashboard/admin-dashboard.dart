@@ -82,6 +82,7 @@ class _DashboardPageState extends State<DashboardPage> {
   int _userCount = 0;
   int _ticketCount = 0;
   int _docCount = 0;
+  int _todayNewTickets = 0;
   List<Map<String, dynamic>> _latestLogs = [];
   List<Map<String, dynamic>> _allLogs = [];
   final StorageService _storage = StorageService();
@@ -93,6 +94,7 @@ class _DashboardPageState extends State<DashboardPage> {
     super.initState();
     _fetchCounts();
     _fetchLatestLogs();
+    _fetchTodayNewTickets();
   }
 
   Future<void> _fetchCounts() async {
@@ -117,6 +119,13 @@ class _DashboardPageState extends State<DashboardPage> {
     final logs = await DashboardFunctions.fetchAllLogs();
     setState(() {
       _allLogs = logs;
+    });
+  }
+
+  Future<void> _fetchTodayNewTickets() async {
+    final count = await DashboardFunctions.fetchTodayNewTicketsCount();
+    setState(() {
+      _todayNewTickets = count;
     });
   }
 
@@ -368,48 +377,52 @@ class _DashboardPageState extends State<DashboardPage> {
                               ),
                               const SizedBox(height: 12),
                               Expanded(
-                                child: Table(
-                                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                                  children: [
-                                    ...List.generate(
-                                      ((DateUtils.getDaysInMonth(_displayYear, _displayMonth) + DateTime(_displayYear, _displayMonth, 1).weekday - 2) / 7).ceil(),
-                                      (week) {
-                                        final firstDay = DateTime(_displayYear, _displayMonth, 1);
-                                        final daysInMonth = DateUtils.getDaysInMonth(_displayYear, _displayMonth);
-                                        return TableRow(
-                                          children: List.generate(7, (weekday) {
-                                            final i = week * 7 + weekday;
-                                            final dayNum = i - (firstDay.weekday - 2);
-                                            final isToday = dayNum == DateTime.now().day &&
-                                                _displayMonth == DateTime.now().month &&
-                                                _displayYear == DateTime.now().year;
-                                            return Padding(
-                                              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-                                              child: Center(
-                                                child: dayNum < 1 || dayNum > daysInMonth
-                                                    ? const SizedBox.shrink()
-                                                    : Container(
-                                                        decoration: BoxDecoration(
-                                                            shape: BoxShape.circle,
-                                                            color: isToday
-                                                                ? Colors.blueAccent
-                                                                : Colors.transparent),
-                                                        alignment: Alignment.center,
-                                                        child: Text('$dayNum',
-                                                            style: TextStyle(
-                                                                fontSize: 15,
-                                                                color: isToday
-                                                                    ? Colors.white
-                                                                    : Colors.black,
-                                                                fontWeight: FontWeight.normal)),
-                                                      ),
-                                              ),
-                                            );
-                                          }),
-                                        );
-                                      },
-                                    ),
-                                  ],
+                                child: SingleChildScrollView(
+                                  child: Table(
+                                    defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                                    children: [
+                                      ...List.generate(
+                                        ((DateUtils.getDaysInMonth(_displayYear, _displayMonth) + DateTime(_displayYear, _displayMonth, 1).weekday - 1) / 7).ceil(),
+                                        (week) {
+                                          final firstDay = DateTime(_displayYear, _displayMonth, 1);
+                                          final daysInMonth = DateUtils.getDaysInMonth(_displayYear, _displayMonth);
+                                          final firstWeekday = firstDay.weekday % 7; // Convert to 0-based index (0 = Sunday)
+                                          return TableRow(
+                                            children: List.generate(7, (weekday) {
+                                              final dayNum = week * 7 + weekday - firstWeekday + 1;
+                                              final isToday = dayNum == DateTime.now().day &&
+                                                  _displayMonth == DateTime.now().month &&
+                                                  _displayYear == DateTime.now().year;
+                                              return Padding(
+                                                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                                                child: Center(
+                                                  child: dayNum < 1 || dayNum > daysInMonth
+                                                      ? const SizedBox.shrink()
+                                                      : Container(
+                                                          width: 40,
+                                                          height: 40,
+                                                          decoration: BoxDecoration(
+                                                              shape: BoxShape.circle,
+                                                              color: isToday
+                                                                  ? Colors.blueAccent
+                                                                  : Colors.transparent),
+                                                          alignment: Alignment.center,
+                                                          child: Text('$dayNum',
+                                                              style: TextStyle(
+                                                                  fontSize: 15,
+                                                                  color: isToday
+                                                                      ? Colors.white
+                                                                      : Colors.black,
+                                                                  fontWeight: FontWeight.normal)),
+                                                        ),
+                                                ),
+                                              );
+                                            }),
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ],
@@ -591,45 +604,52 @@ class _DashboardPageState extends State<DashboardPage> {
                                       ),
                                       const SizedBox(height: 12),
                                       Expanded(
-                                        child: Table(
-                                          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                                          children: [
-                                            ...List.generate(numWeeks, (week) {
-                                              final firstDay = DateTime(_displayYear, _displayMonth, 1);
-                                              final daysInMonth = DateUtils.getDaysInMonth(_displayYear, _displayMonth);
-                                              return TableRow(
-                                                children: List.generate(7, (weekday) {
-                                                  final i = week * 7 + weekday;
-                                                  final dayNum = i - (firstDay.weekday - 2);
-                                                  final isToday = dayNum == DateTime.now().day &&
-                                                      _displayMonth == DateTime.now().month &&
-                                                      _displayYear == DateTime.now().year;
-                                                  return Padding(
-                                                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-                                                    child: Center(
-                                                      child: dayNum < 1 || dayNum > daysInMonth
-                                                          ? const SizedBox.shrink()
-                                                          : Container(
-                                                              decoration: BoxDecoration(
-                                                                  shape: BoxShape.circle,
-                                                                  color: isToday
-                                                                      ? Colors.blueAccent
-                                                                      : Colors.transparent),
-                                                              alignment: Alignment.center,
-                                                              child: Text('$dayNum',
-                                                                  style: TextStyle(
-                                                                      fontSize: 15,
+                                        child: SingleChildScrollView(
+                                          child: Table(
+                                            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                                            children: [
+                                              ...List.generate(
+                                                ((DateUtils.getDaysInMonth(_displayYear, _displayMonth) + DateTime(_displayYear, _displayMonth, 1).weekday - 1) / 7).ceil(),
+                                                (week) {
+                                                  final firstDay = DateTime(_displayYear, _displayMonth, 1);
+                                                  final daysInMonth = DateUtils.getDaysInMonth(_displayYear, _displayMonth);
+                                                  final firstWeekday = firstDay.weekday % 7; // Convert to 0-based index (0 = Sunday)
+                                                  return TableRow(
+                                                    children: List.generate(7, (weekday) {
+                                                      final dayNum = week * 7 + weekday - firstWeekday + 1;
+                                                      final isToday = dayNum == DateTime.now().day &&
+                                                          _displayMonth == DateTime.now().month &&
+                                                          _displayYear == DateTime.now().year;
+                                                      return Padding(
+                                                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
+                                                        child: Center(
+                                                          child: dayNum < 1 || dayNum > daysInMonth
+                                                              ? const SizedBox.shrink()
+                                                              : Container(
+                                                                  width: 40,
+                                                                  height: 40,
+                                                                  decoration: BoxDecoration(
+                                                                      shape: BoxShape.circle,
                                                                       color: isToday
-                                                                          ? Colors.white
-                                                                          : Colors.black,
-                                                                      fontWeight: FontWeight.normal)),
-                                                            ),
-                                                    ),
+                                                                          ? Colors.blueAccent
+                                                                          : Colors.transparent),
+                                                                  alignment: Alignment.center,
+                                                                  child: Text('$dayNum',
+                                                                      style: TextStyle(
+                                                                          fontSize: 15,
+                                                                          color: isToday
+                                                                              ? Colors.white
+                                                                              : Colors.black,
+                                                                          fontWeight: FontWeight.normal)),
+                                                                ),
+                                                        ),
+                                                      );
+                                                    }),
                                                   );
-                                                }),
-                                              );
-                                            }),
-                                          ],
+                                                },
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -687,7 +707,7 @@ class _DashboardPageState extends State<DashboardPage> {
                                 children: [
                                   const Icon(Icons.trending_up, color: Colors.deepPurple, size: 22),
                                   const SizedBox(width: 6),
-                                  Text('3 new tickets today', style: TextStyle(fontWeight: FontWeight.w600, color: Colors.deepPurple[700])),
+                                  Text('${_todayNewTickets} new activity log/s today', style: TextStyle(fontWeight: FontWeight.w600, color: Colors.deepPurple[700])),
                                 ],
                               ),
                               // Tip of the Day
@@ -791,13 +811,17 @@ class AdminDashboard extends StatefulWidget {
 
 class _AdminDashboardState extends State<AdminDashboard> {
   int _selectedIndex = 0;
+  int? _selectedSidebarIndex = 0; // 0 = first nav, 1 = second, ..., -1 = admin, null = none selected
   bool _isSidebarOpen = true;
   Timer? _sessionTimer;
   int? _hoveredIndex;
 
   late final List<Widget> _pages;
-  final List<String> _titles = ['Dashboard','Users','FAQs','Documents','Support Tickets'];
+  final List<String> _titles = ['Dashboard','Users','Issues & Concerns','Documents','Support Tickets'];
   final List<IconData> _icons = [Icons.dashboard,Icons.person,Icons.help_outline,Icons.description,Icons.support_agent];
+
+  // Add a key for the admin section's popup menu
+  final GlobalKey _adminMenuKey = GlobalKey();
 
   @override
   void initState() {
@@ -869,71 +893,109 @@ class _AdminDashboardState extends State<AdminDashboard> {
         children: [
           const SizedBox(height: 30),
           Image.asset('lib/assets/images/copartner-withname.png', height: 150),
-          const SizedBox(height: 20),
+          const SizedBox(height: 50),
           ...List.generate(_titles.length, (i) => _buildNavItem(i)),
           const Spacer(),
           Padding(
-            padding: const EdgeInsets.only(bottom: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('lib/assets/images/copartner-logo-pnp.png', height: 60),
-                const SizedBox(width: 10),
-                Image.asset('lib/assets/images/copartner-logo-ldims.png', height: 60),
-              ],
-            ),
-          ),
-          Padding(
             padding: const EdgeInsets.only(bottom: 24),
-            child: Container(
-              margin: const EdgeInsets.all(8),
-              child: PopupMenuButton<int>(
-                offset: const Offset(120, 0),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                onSelected: (value) {
-                  if (value == 1) {
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => LoginScreen()),
-                    );
-                  }
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem<int>(
-                    value: 1,
-                    child: Row(
-                      children: const [
-                        Icon(Icons.logout, color: Colors.red),
-                        SizedBox(width: 8),
-                        Text('Logout', style: TextStyle(color: Colors.red)),
-                      ],
-                    ),
-                  ),
-                ],
-                child: Container(
-                  width: double.infinity,
-                  height: 40,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
-                  
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 15,
-                        backgroundColor: Colors.grey[400],
-                        child: const Icon(Icons.person, color: Colors.white, size: 15),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Text(
-                          'admin',
-                          style: TextStyle(fontSize: 15, color: Colors.white),
-                          overflow: TextOverflow.ellipsis,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    onEnter: (_) => setState(() => _hoveredIndex = -1),
+                    onExit: (_) => setState(() => _hoveredIndex = null),
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          if (_selectedSidebarIndex == -1) {
+                            _selectedSidebarIndex = null;
+                          } else {
+                            _selectedSidebarIndex = -1;
+                          }
+                        });
+                      },
+                      child: AnimatedContainer(
+                        key: _adminMenuKey,
+                        duration: const Duration(milliseconds: 200),
+                        decoration: BoxDecoration(
+                          color: _hoveredIndex == -1 || _selectedSidebarIndex == -1 ? const Color(0xFF23225C) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        margin: const EdgeInsets.all(8),
+                        child: Row(
+                          children: [
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: _selectedSidebarIndex == -1 ? 6 : 0,
+                              height: 40,
+                              margin: const EdgeInsets.only(right: 8),
+                              decoration: BoxDecoration(
+                                color: _selectedSidebarIndex == -1 ? Colors.yellow : Colors.transparent,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                            const Icon(Icons.person, color: Colors.white, size: 24),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                'admin',
+                                style: TextStyle(fontSize: 15, color: Colors.white),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const Icon(Icons.arrow_right, color: Colors.white, size: 32),
+                          ],
                         ),
                       ),
-                      const Icon(Icons.arrow_right, color: Colors.white, size: 32),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+                // Logout button beside admin section
+                if (_selectedSidebarIndex == -1)
+                  Container(
+                    margin: const EdgeInsets.only(left: 4, right: 10),
+                    constraints: const BoxConstraints(maxWidth: 100),
+                    child: Material(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(4),
+                      elevation: 2,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: () async {
+                          await Supabase.instance.client.auth.signOut();
+                          if (context.mounted) {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(builder: (_) => LoginScreen()),
+                              (route) => false,
+                            );
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  'Logout',
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: 13,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.logout, color: Colors.red, size: 16),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -942,13 +1004,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
   Widget _buildNavItem(int index) {
-    final isSelected = _selectedIndex == index;
+    final isSelected = _selectedSidebarIndex == index;
     return MouseRegion(
       onEnter: (_) => setState(() => _hoveredIndex = index),
       onExit: (_) => setState(() => _hoveredIndex = null),
       child: InkWell(
         onTap: () {
-          setState(() => _selectedIndex = index);
+          setState(() {
+            _selectedIndex = index;
+            _selectedSidebarIndex = index;
+          });
           _startSessionTimer();
         },
         child: Container(
@@ -961,7 +1026,11 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 duration: const Duration(milliseconds: 200),
                 width: isSelected ? 6 : 0,
                 height: 48,
-                color: isSelected ? Colors.yellow : Colors.transparent,
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.yellow : Colors.transparent,
+                  borderRadius: BorderRadius.circular(4),
+                ),
               ),
               Expanded(
                 child: ListTile(

@@ -107,4 +107,21 @@ class DashboardFunctions {
       return {'month': displayMonth + 1, 'year': displayYear};
     }
   }
+
+  static Future<int> fetchTodayNewTicketsCount() async {
+    try {
+      final now = DateTime.now();
+      final todayStart = DateTime(now.year, now.month, now.day);
+      final todayEnd = todayStart.add(const Duration(days: 1));
+      final res = await Supabase.instance.client
+          .from('activity_log')
+          .select()
+          .gte('created_at', todayStart.toIso8601String())
+          .lt('created_at', todayEnd.toIso8601String())
+          .ilike('action', '%support ticket%');
+      return res.length;
+    } catch (e) {
+      return 0;
+    }
+  }
 } 
