@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-void showAddFaqModal(BuildContext context) {
-  showDialog(
+Future<bool> showAddFaqModal(BuildContext context) {
+  return showDialog<bool>(
     context: context,
     barrierDismissible: false,
     builder: (context) => _AddFaqModal(),
-  );
+  ).then((value) => value ?? false);
 }
 
 class _AddFaqModal extends StatefulWidget {
@@ -16,7 +16,7 @@ class _AddFaqModal extends StatefulWidget {
 
 class _AddFaqModalState extends State<_AddFaqModal> {
   final TextEditingController mainCategoryController = TextEditingController();
-  List<_SubCategoryEntry> subCategories = [ _SubCategoryEntry() ];
+  List<_SubCategoryEntry> subCategories = [_SubCategoryEntry()];
   bool isSaving = false;
 
   void _addSubCategory() {
@@ -33,7 +33,9 @@ class _AddFaqModalState extends State<_AddFaqModal> {
 
   void _addPattern(int subCatIndex) {
     setState(() {
-      subCategories[subCatIndex].patternsControllers.add(TextEditingController());
+      subCategories[subCatIndex]
+          .patternsControllers
+          .add(TextEditingController());
     });
   }
 
@@ -44,19 +46,24 @@ class _AddFaqModalState extends State<_AddFaqModal> {
   }
 
   void _onSave() async {
-    setState(() { isSaving = true; });
+    setState(() {
+      isSaving = true;
+    });
     final supabase = Supabase.instance.client;
     try {
       // 1. Insert or get category
       final mainCategory = mainCategoryController.text.trim();
       if (mainCategory.isEmpty) throw Exception('Main Category is required');
       // Check if category exists
-      final existingCats = await supabase.from('categories').select().eq('name', mainCategory);
+      final existingCats =
+          await supabase.from('categories').select().eq('name', mainCategory);
       int categoryId;
       if (existingCats.isNotEmpty) {
         categoryId = existingCats.first['id'] as int;
       } else {
-        final insertedCat = await supabase.from('categories').insert({'name': mainCategory}).select();
+        final insertedCat = await supabase
+            .from('categories')
+            .insert({'name': mainCategory}).select();
         if (insertedCat.isEmpty) throw Exception('Failed to insert category');
         categoryId = insertedCat.first['id'] as int;
       }
@@ -92,13 +99,17 @@ class _AddFaqModalState extends State<_AddFaqModal> {
           }
         }
       }
-      setState(() { isSaving = false; });
-      Navigator.of(context).pop();
+      setState(() {
+        isSaving = false;
+      });
+      Navigator.of(context).pop(true);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Issue/Concern added successfully!')),
       );
     } catch (e) {
-      setState(() { isSaving = false; });
+      setState(() {
+        isSaving = false;
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
       );
@@ -143,7 +154,8 @@ class _AddFaqModalState extends State<_AddFaqModal> {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white, size: 32),
+                    icon:
+                        const Icon(Icons.close, color: Colors.white, size: 32),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
@@ -160,24 +172,33 @@ class _AddFaqModalState extends State<_AddFaqModal> {
                     children: [
                       Row(
                         children: [
-                          const Text('Main Category', style: TextStyle(fontSize: 18)),
-                          Text(' *', style: TextStyle(color: Colors.red, fontSize: 18)),
+                          const Text('Main Category',
+                              style: TextStyle(fontSize: 18)),
+                          Text(' *',
+                              style:
+                                  TextStyle(color: Colors.red, fontSize: 18)),
                         ],
                       ),
                       const SizedBox(height: 6),
                       TextField(
                         controller: mainCategoryController,
-                        decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), hintText: 'Type here...'),
+                        decoration: const InputDecoration(
+                            isDense: true,
+                            border: OutlineInputBorder(),
+                            hintText: 'Type here...'),
                       ),
                       const SizedBox(height: 18),
-                      ...List.generate(subCategories.length, (i) => _buildSubCategory(i)),
+                      ...List.generate(
+                          subCategories.length, (i) => _buildSubCategory(i)),
                       const SizedBox(height: 18),
                       Row(
                         children: [
                           const Spacer(),
                           TextButton(
                             onPressed: _addSubCategory,
-                            child: const Text('+ Add New Sub-Category', style: TextStyle(color: Colors.grey, fontSize: 15)),
+                            child: const Text('+ Add New Sub-Category',
+                                style: TextStyle(
+                                    color: Colors.grey, fontSize: 15)),
                           ),
                         ],
                       ),
@@ -186,25 +207,42 @@ class _AddFaqModalState extends State<_AddFaqModal> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           TextButton(
-                            onPressed: isSaving ? null : () => Navigator.of(context).pop(),
+                            onPressed: isSaving
+                                ? null
+                                : () => Navigator.of(context).pop(),
                             style: TextButton.styleFrom(
                               backgroundColor: Colors.grey[300],
-                              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 32, vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
                             ),
-                            child: const Text('Cancel', style: TextStyle(color: Colors.grey, fontSize: 16)),
+                            child: const Text('Cancel',
+                                style: TextStyle(
+                                    color: Colors.grey, fontSize: 16)),
                           ),
                           const SizedBox(width: 16),
                           ElevatedButton(
                             onPressed: isSaving ? null : _onSave,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF131440),
-                              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 40, vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
                             ),
                             child: isSaving
-                                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(Colors.white)))
-                                : const Text('Save', style: TextStyle(fontSize: 16, color: Colors.white)),
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                                Colors.white)))
+                                : const Text('Save',
+                                    style: TextStyle(
+                                        fontSize: 16, color: Colors.white)),
                           ),
                         ],
                       ),
@@ -238,7 +276,10 @@ class _AddFaqModalState extends State<_AddFaqModal> {
               Expanded(
                 child: TextField(
                   controller: entry.subCategoryController,
-                  decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), hintText: 'Type here...'),
+                  decoration: const InputDecoration(
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                      hintText: 'Type here...'),
                 ),
               ),
               if (index > 0)
@@ -258,60 +299,80 @@ class _AddFaqModalState extends State<_AddFaqModal> {
                 Row(
                   children: [
                     const Text('Solution', style: TextStyle(fontSize: 15)),
-                    Text(' (English)', style: TextStyle(fontSize: 15, color: Color(0xFFB0B0B0))),
-                    Text(' *', style: TextStyle(color: Colors.red, fontSize: 15)),
+                    Text(' (English)',
+                        style:
+                            TextStyle(fontSize: 15, color: Color(0xFFB0B0B0))),
+                    Text(' *',
+                        style: TextStyle(color: Colors.red, fontSize: 15)),
                   ],
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: entry.solutionEnglishController,
-                  decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), hintText: 'Type here...'),
+                  decoration: const InputDecoration(
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                      hintText: 'Type here...'),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     const Text('Solution', style: TextStyle(fontSize: 15)),
-                    Text(' (Tagalog)', style: TextStyle(fontSize: 15, color: Color(0xFFB0B0B0))),
-                    Text(' *', style: TextStyle(color: Colors.red, fontSize: 15)),
+                    Text(' (Tagalog)',
+                        style:
+                            TextStyle(fontSize: 15, color: Color(0xFFB0B0B0))),
+                    Text(' *',
+                        style: TextStyle(color: Colors.red, fontSize: 15)),
                   ],
                 ),
                 const SizedBox(height: 6),
                 TextField(
                   controller: entry.solutionTagalogController,
-                  decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), hintText: 'Type here...'),
+                  decoration: const InputDecoration(
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                      hintText: 'Type here...'),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     const Text('Patterns', style: TextStyle(fontSize: 15)),
-                    Text(' *', style: TextStyle(color: Colors.red, fontSize: 15)),
+                    Text(' *',
+                        style: TextStyle(color: Colors.red, fontSize: 15)),
                   ],
                 ),
                 const SizedBox(height: 6),
-                ...List.generate(entry.patternsControllers.length, (pIdx) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: entry.patternsControllers[pIdx],
-                          decoration: const InputDecoration(isDense: true, border: OutlineInputBorder(), hintText: 'Type here...'),
-                        ),
-                      ),
-                      if (entry.patternsControllers.length > 1)
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          tooltip: 'Remove Pattern',
-                          onPressed: () => _removePattern(index, pIdx),
-                        ),
-                    ],
-                  ),
-                )),
+                ...List.generate(
+                    entry.patternsControllers.length,
+                    (pIdx) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  controller: entry.patternsControllers[pIdx],
+                                  decoration: const InputDecoration(
+                                      isDense: true,
+                                      border: OutlineInputBorder(),
+                                      hintText: 'Type here...'),
+                                ),
+                              ),
+                              if (entry.patternsControllers.length > 1)
+                                IconButton(
+                                  icon: const Icon(Icons.delete,
+                                      color: Colors.red),
+                                  tooltip: 'Remove Pattern',
+                                  onPressed: () => _removePattern(index, pIdx),
+                                ),
+                            ],
+                          ),
+                        )),
                 Row(
                   children: [
                     TextButton(
                       onPressed: () => _addPattern(index),
-                      child: const Text('+ Add Pattern', style: TextStyle(color: Colors.grey, fontSize: 15)),
+                      child: const Text('+ Add Pattern',
+                          style: TextStyle(color: Colors.grey, fontSize: 15)),
                     ),
                   ],
                 ),
@@ -326,7 +387,9 @@ class _AddFaqModalState extends State<_AddFaqModal> {
 
 class _SubCategoryEntry {
   final TextEditingController subCategoryController = TextEditingController();
-  final TextEditingController solutionEnglishController = TextEditingController();
-  final TextEditingController solutionTagalogController = TextEditingController();
+  final TextEditingController solutionEnglishController =
+      TextEditingController();
+  final TextEditingController solutionTagalogController =
+      TextEditingController();
   List<TextEditingController> patternsControllers = [TextEditingController()];
-} 
+}

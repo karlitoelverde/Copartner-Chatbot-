@@ -20,6 +20,7 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
   int? expandedIssueId;
   int? expandedPatternIssueId;
   int? selectedCategoryId;
+  bool isLoading = false;
 
   @override
   void initState() {
@@ -28,45 +29,67 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
   }
 
   Future<void> _loadAllData() async {
-    final cats = await supabase.from('categories').select().order('id');
-    final issues = await supabase.from('issues').select().order('id');
-    final solutions = await supabase.from('solutions').select().order('id');
-    final patterns = await supabase.from('patterns').select().order('id');
-
-    final Map<int, List<Map<String, dynamic>>> issuesGrouped = {};
-    for (final issue in issues) {
-      final catId = issue['category_id'] as int;
-      issuesGrouped.putIfAbsent(catId, () => []).add(issue);
-    }
-
-    final Map<int, Map<String, dynamic>> combined = {};
-    for (final issue in issues) {
-      final issueId = issue['id'] as int;
-      final issueSolutions =
-          solutions.where((s) => s['issue_id'] == issueId).toList();
-      final issuePatterns =
-          patterns.where((p) => p['issue_id'] == issueId).toList();
-
-      combined[issueId] = {
-        'solutions': issueSolutions,
-        'patterns': issuePatterns,
-      };
-    }
-
     setState(() {
-      categories = List<Map<String, dynamic>>.from(cats)
-        ..sort((a, b) => a['id'].compareTo(b['id']));
-      issuesByCategory = issuesGrouped;
-      solutionsAndPatternsByIssue = combined;
+      isLoading = true;
     });
+
+    try {
+      final cats = await supabase.from('categories').select().order('id');
+      final issues = await supabase.from('issues').select().order('id');
+      final solutions = await supabase.from('solutions').select().order('id');
+      final patterns = await supabase.from('patterns').select().order('id');
+
+      final Map<int, List<Map<String, dynamic>>> issuesGrouped = {};
+      for (final issue in issues) {
+        final catId = issue['category_id'] as int;
+        issuesGrouped.putIfAbsent(catId, () => []).add(issue);
+      }
+
+      final Map<int, Map<String, dynamic>> combined = {};
+      for (final issue in issues) {
+        final issueId = issue['id'] as int;
+        final issueSolutions =
+            solutions.where((s) => s['issue_id'] == issueId).toList();
+        final issuePatterns =
+            patterns.where((p) => p['issue_id'] == issueId).toList();
+
+        combined[issueId] = {
+          'solutions': issueSolutions,
+          'patterns': issuePatterns,
+        };
+      }
+
+      setState(() {
+        categories = List<Map<String, dynamic>>.from(cats)
+          ..sort((a, b) => a['id'].compareTo(b['id']));
+        issuesByCategory = issuesGrouped;
+        solutionsAndPatternsByIssue = combined;
+        isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error loading data: $e')),
+      );
+    }
   }
 
   void _showEditIssueModal() {
-    showEditFaqModal(context);
+    showEditFaqModal(context).then((result) {
+      if (result == true) {
+        _loadAllData(); // Reload data if save was successful
+      }
+    });
   }
 
   void _showAddIssueModal() {
-    showAddFaqModal(context);
+    showAddFaqModal(context).then((result) {
+      if (result == true) {
+        _loadAllData(); // Reload data if save was successful
+      }
+    });
   }
 
   Widget _buildSolutionBlock(Map<String, dynamic> solution) {
@@ -90,14 +113,16 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
     );
   }
 
-  Widget _buildPatternExpansion(int issueId, List<Map<String, dynamic>> patterns) {
+  Widget _buildPatternExpansion(
+      int issueId, List<Map<String, dynamic>> patterns) {
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, bottom: 8),
       child: ExpansionTile(
         tilePadding: const EdgeInsets.only(left: 8),
         title: const Align(
           alignment: Alignment.centerLeft,
-          child: Text('Patterns', style: TextStyle(fontWeight: FontWeight.bold)),
+          child:
+              Text('Patterns', style: TextStyle(fontWeight: FontWeight.bold)),
         ),
         initiallyExpanded: expandedPatternIssueId == issueId,
         onExpansionChanged: (val) {
@@ -167,24 +192,30 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
                               decoration: InputDecoration(
                                 labelText: 'Select Category to View',
                                 border: OutlineInputBorder(
-                                  borderSide: const BorderSide(color: Color(0xFF131440)),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xFF131440)),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(color: Color(0xFF131440)),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xFF131440)),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderSide: const BorderSide(color: Color(0xFF131440), width: 2),
+                                  borderSide: const BorderSide(
+                                      color: Color(0xFF131440), width: 2),
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                labelStyle: const TextStyle(color: Color(0xFF131440)),
+                                labelStyle:
+                                    const TextStyle(color: Color(0xFF131440)),
                               ),
                               value: selectedCategoryId,
                               items: categories.map((cat) {
                                 return DropdownMenuItem<int>(
                                   value: cat['id'],
-                                  child: Text(cat['name'], style: const TextStyle(color: Color(0xFF131440))),
+                                  child: Text(cat['name'],
+                                      style: const TextStyle(
+                                          color: Color(0xFF131440))),
                                 );
                               }).toList(),
                               onChanged: (value) {
@@ -203,13 +234,17 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
                             height: 56,
                             child: ElevatedButton.icon(
                               onPressed: _showEditIssueModal,
-                              icon: const Icon(Icons.edit, size: 18, color: Colors.white),
-                              label: const Text("Edit Issue/Concern", style: TextStyle(color: Colors.white)),
+                              icon: const Icon(Icons.edit,
+                                  size: 18, color: Colors.white),
+                              label: const Text("Edit Issue/Concern",
+                                  style: TextStyle(color: Colors.white)),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF131440),
                                 minimumSize: const Size(80, 56),
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
                               ),
                             ),
                           ),
@@ -218,13 +253,17 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
                             height: 56,
                             child: ElevatedButton.icon(
                               onPressed: _showAddIssueModal,
-                              icon: const Icon(Icons.add, size: 18, color: Colors.white),
-                              label: const Text("Add New Issue/Concern", style: TextStyle(color: Colors.white)),
+                              icon: const Icon(Icons.add,
+                                  size: 18, color: Colors.white),
+                              label: const Text("Add New Issue/Concern",
+                                  style: TextStyle(color: Colors.white)),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: const Color(0xFF131440),
                                 minimumSize: const Size(80, 56),
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8)),
                               ),
                             ),
                           ),
@@ -270,13 +309,11 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
                                               expandedIssueId == issueId;
                                           final solutions =
                                               solutionsAndPatternsByIssue[
-                                                          issueId]
-                                                      ?['solutions'] ??
+                                                      issueId]?['solutions'] ??
                                                   [];
                                           final patterns =
                                               solutionsAndPatternsByIssue[
-                                                          issueId]
-                                                      ?['patterns'] ??
+                                                      issueId]?['patterns'] ??
                                                   [];
 
                                           return Padding(
@@ -304,19 +341,21 @@ class _FaqsManagementPageState extends State<FaqsManagementPage> {
                                                     child: Text(
                                                         'No solutions available.'),
                                                   ),
-                                                ...solutions.map((s) =>
-                                                    Padding(
+                                                ...solutions.map((s) => Padding(
                                                       padding:
                                                           const EdgeInsets.only(
                                                               left: 8.0,
                                                               bottom: 8),
-                                                      child: _buildSolutionBlock(
-                                                          s),
+                                                      child:
+                                                          _buildSolutionBlock(
+                                                              s),
                                                     )),
                                                 if (patterns.isNotEmpty)
                                                   _buildPatternExpansion(
                                                       issueId,
-                                                      List<Map<String, dynamic>>.from(
+                                                      List<
+                                                              Map<String,
+                                                                  dynamic>>.from(
                                                           patterns)),
                                               ],
                                             ),
